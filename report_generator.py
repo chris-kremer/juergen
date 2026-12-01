@@ -14,7 +14,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from fpdf import FPDF
 
-from config import STOCKS
+from config import HISTORICAL_STOCKS as STOCKS, HISTORY_SCOPE_NOTE
 from ownership import get_ownership_percentage
 from translations import format_user_display_name
 from price_fetcher import fetch_stock_history_eur
@@ -118,7 +118,7 @@ class AnnualReportGenerator:
 
         # Position-level stats
         breakdown = self._build_position_breakdown(
-            stocks_with_prices, price_series_map, end_date
+            STOCKS, price_series_map, end_date
         )
 
         monthly_returns = self._build_monthly_returns(price_series_map, start_date, end_date)
@@ -139,7 +139,7 @@ class AnnualReportGenerator:
             "index_symbol": index_symbol,
             "dax_symbol": dax_symbol,
             "end_date": end_date,
-            "history_scope_note": "Legacy historical composition only; ANT/SKHY and their USD cash correction excluded due to unknown execution dates.",
+            "history_scope_note": HISTORY_SCOPE_NOTE,
         }
 
     def _get_price_series(
@@ -147,6 +147,8 @@ class AnnualReportGenerator:
     ) -> pd.Series:
         """Fetch EUR close prices and align to business days with graceful fallback."""
         full_index = pd.date_range(start=start, end=end, freq="B")
+        if stock.get('snapshot_date') and start < datetime.fromisoformat(stock['snapshot_date']):
+            return pd.Series(0.0, index=full_index)  # no checkpoint quantities/basis backfill
         if stock.get("history_policy") == "exclude_unknown_execution_date":
             return pd.Series(0.0, index=full_index)
         try:

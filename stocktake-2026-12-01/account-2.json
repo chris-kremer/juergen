@@ -1,0 +1,28 @@
+{
+  "status": "staged_only_not_applied",
+  "source": "User-pasted comdirect account snapshot; EUR marks 2026-12-01 morning, US marks 2026-11-30 close",
+  "matched_existing_account_id": "1182076586",
+  "cash_balance_eur": 88.31,
+  "holdings": [
+    {"isin":"LU0290358497","quantity":335,"value_eur":50568.59,"cost_basis_eur":50429.23},
+    {"isin":"IE00B4L5Y983","quantity":736.405,"value_eur":94860.01,"cost_basis_eur":45138.61},
+    {"isin":"US9497461015","quantity":400,"value_eur":29829.03,"cost_basis_eur":10337.70},
+    {"isin":"DE0006047004","quantity":185,"value_eur":34095.50,"cost_basis_eur":9400.20},
+    {"isin":"US1729674242","quantity":200,"value_eur":21608.00,"cost_basis_eur":9248.00},
+    {"isin":"LU0411078552","quantity":45,"value_eur":13488.75,"cost_basis_eur":6510.60},
+    {"isin":"US03703U1079","quantity":60,"value_eur":5852.01,"cost_basis_eur":6034.56},
+    {"isin":"US7960502018","quantity":2,"value_eur":5430.00,"cost_basis_eur":5870.00},
+    {"isin":"DE000A0F5UJ7","quantity":284,"value_eur":10868.68,"cost_basis_eur":3998.72},
+    {"isin":"GB0007980591","quantity":1000,"value_eur":6781.00,"cost_basis_eur":3779.00},
+    {"isin":"US84615Q1031","quantity":28,"value_eur":3538.29,"cost_basis_eur":3275.00},
+    {"isin":"LU0252633754","quantity":16.376,"value_eur":3804.96,"cost_basis_eur":2778.14},
+    {"isin":"GB00BP6MXD84","quantity":150,"value_eur":6693.00,"cost_basis_eur":2768.58},
+    {"isin":"US67066G1040","quantity":15,"value_eur":2107.20,"cost_basis_eur":2496.00},
+    {"isin":"US3682872078","quantity":400,"value_eur":0.00,"cost_basis_eur":1776.80},
+    {"isin":"IE00BLS09N40","quantity":164,"value_eur":10988.00,"cost_basis_eur":1183.65},
+    {"isin":"US69608A1088","quantity":100,"value_eur":15608.00,"cost_basis_eur":895.33},
+    {"isin":"LU0256839274","quantity":2.897,"value_eur":996.52,"cost_basis_eur":845.22},
+    {"isin":"DE0005140008","quantity":1,"value_eur":30.78,"cost_basis_eur":10.76}
+  ],
+  "note": "Reconciliation only. Existing model carries ANT94.02677910 without custody allocation; do not add60 on top or replace pooled amount until remaining accounts reconciled. Existing Covestro100 not listed; no sale or payout inferred. No additional USD cash correction against already current actual cash snapshots. Gazprom zero is broker mark, not proof shares extinguished or loss realized. Unknown transaction dates and fees retained."
+}

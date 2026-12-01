@@ -1,0 +1,12 @@
+{
+  "status": "staged_only_not_applied",
+  "source": "User-reported Revolut investment EUR values during 2026-12-01 reconciliation; user subsequently confirmed both exact quantities",
+  "account_label": "Revolut investment",
+  "cash_balance_eur": 3819.77,
+  "positions": [
+    {"symbol": "ANT", "value_eur": 8922.94, "quantity": 94.0267791, "cost_basis_eur": null, "cost_basis_usd": 7825.86},
+    {"symbol": "SKHY", "value_eur": 3162.01, "quantity": 26.57988951, "cost_basis_eur": null, "cost_basis_usd": 2999.93}
+  ],
+  "quantity_and_account_attribution_confirmed": true,
+  "note": "Previously tracked fractional lots confirmed as Revolut holdings. Separate comdirect ANT60 with EUR6034.56 basis makes pooled ANT154.0267791. Current values are not costs or additional lots. Preserve separate EUR and USD basis provenance. Do not double-debit actual reconciled cash using legacy native USD correction. Canonical portfolio unchanged pending completion of reconciliation."
+}

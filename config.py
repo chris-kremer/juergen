@@ -224,7 +224,7 @@ PORTFOLIO_ACCOUNTS = [
 ]
 
 
-def _aggregate_stocks(accounts):
+def _aggregate_stocks(accounts, withdrawal_eur=0):
     """Aggregate account-level legal holdings by ISIN for dashboard display."""
     aggregated = {}
     for account in accounts:
@@ -235,19 +235,29 @@ def _aggregate_stocks(accounts):
                 aggregated[isin] = {
                     key: value
                     for key, value in holding.items()
-                    if key not in {"quantity", "value_eur", "cost_basis_eur"}
+                    if key not in {"quantity", "value_eur", "cost_basis_eur", "cost_basis_usd", "lots"}
                 }
                 aggregated[isin].update({
                     "quantity": 0.0,
                     "value_eur": 0.0,
                     "cost_basis_eur": 0.0,
+                    "known_cost_basis_eur": 0.0,
+                    "cost_basis_usd": 0.0,
+                    "lots": [],
                     "account_quantities": {},
                 })
 
             position = aggregated[isin]
             position["quantity"] += holding["quantity"]
             position["value_eur"] += holding["value_eur"]
-            position["cost_basis_eur"] += holding["cost_basis_eur"]
+            eur_basis = holding.get("cost_basis_eur")
+            position["known_cost_basis_eur"] += eur_basis or 0.0
+            if eur_basis is None or position["cost_basis_eur"] is None:
+                position["cost_basis_eur"] = None
+            else:
+                position["cost_basis_eur"] += eur_basis
+            position["cost_basis_usd"] += holding.get("cost_basis_usd", 0.0)
+            position["lots"].extend(holding.get("lots", []))
             position["account_quantities"][account_id] = holding["quantity"]
 
     stocks = []
@@ -262,7 +272,7 @@ def _aggregate_stocks(accounts):
         stocks.append(position)
 
     broker_cash = sum(account["cash_balance_eur"] for account in accounts)
-    total_cash = broker_cash - CONFIRMED_CASH_WITHDRAWAL_EUR
+    total_cash = broker_cash - withdrawal_eur
     stocks.append({
         "isin": "CASH-EUR",
         "wkn": None,
@@ -279,14 +289,23 @@ def _aggregate_stocks(accounts):
             for account in accounts
         },
         "broker_reported_value_eur": broker_cash,
-        "confirmed_withdrawal_eur": CONFIRMED_CASH_WITHDRAWAL_EUR,
+        "confirmed_withdrawal_eur": withdrawal_eur,
     })
     return stocks
 
 
 from shared_portfolio_adjustments import apply_shared_usd_purchases
 
-STOCKS = apply_shared_usd_purchases(_aggregate_stocks(PORTFOLIO_ACCOUNTS))
+LEGACY_PORTFOLIO_ACCOUNTS = PORTFOLIO_ACCOUNTS
+LEGACY_BASELINE_STOCKS = _aggregate_stocks(LEGACY_PORTFOLIO_ACCOUNTS, CONFIRMED_CASH_WITHDRAWAL_EUR)
+HISTORICAL_STOCKS = apply_shared_usd_purchases(LEGACY_BASELINE_STOCKS)
+
+from stocktake import apply_stocktake, covestro_event, HISTORY_SCOPE_NOTE
+
+PORTFOLIO_ACCOUNTS = apply_stocktake(LEGACY_PORTFOLIO_ACCOUNTS)
+ASSET_SNAPSHOT_DATE = HOLDINGS_UPDATED_DATE = "2026-12-01"
+EXECUTED_TRADES.append(covestro_event())
+STOCKS = _aggregate_stocks(PORTFOLIO_ACCOUNTS)
 
 
 def get_asset_reconciliation():
@@ -306,10 +325,10 @@ def get_asset_reconciliation():
     return {
         "as_of": ASSET_SNAPSHOT_DATE,
         "broker_reported_assets_eur": broker_reported_assets,
-        "confirmed_cash_withdrawal_eur": CONFIRMED_CASH_WITHDRAWAL_EUR,
+        "confirmed_cash_withdrawal_eur": 0.0,
         "valuation_adjustments_eur": round(
             total_assets
-            - (broker_reported_assets - CONFIRMED_CASH_WITHDRAWAL_EUR),
+            - broker_reported_assets,
             2,
         ),
         "total_assets_eur": total_assets,

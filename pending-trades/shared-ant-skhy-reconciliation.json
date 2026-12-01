@@ -1,7 +1,8 @@
 {
-  "status": "applied_incremental_usd_cash_correction",
+  "status": "absorbed_into_2026-12-01_stocktake",
   "canonical_source": "shared_portfolio_adjustments.SHARED_USD_LOTS",
-  "cash_adjustment_usd": -10825.79,
+  "cash_adjustment_usd": 0,
+  "historical_cash_adjustment_usd": -10825.79,
   "scope": "shared_portfolio",
   "positions": [
     {"symbol": "SKHY", "name": "SK hynix", "quote_currency": "USD", "quantity": 26.57988951, "cost_basis_usd": 2999.93, "source_image": "/home/chris/.hermes/cache/images/img_05b21236dbb5.png", "execution_date": null, "fees": null},
@@ -17,7 +18,7 @@
     }
   ],
   "funding": "existing portfolio dollar account; internal asset swap, not contribution",
-  "account_id": null,
+  "account_id": "revolut-investment",
   "cash_debit_eur": null,
-  "note": "Applied to shared holdings and pooled cash using a native USD incremental correction, not an actual negative broker balance. ANT IPO and each screenshot lot counted once. Dollar account number/opening balance, dates and fees unknown; no historical EUR basis or custody attribution invented. Screenshot chart selection date/price is not execution confirmation. Gross acquisition-cost fallback and debit use common valuation FX, preserving snapshot NAV. Historical charts retain previous scope until execution dates are known."
+  "note": "Fractional lots confirmed at Revolut investment. Historical USD cash correction retired into actual three-account cash checkpoint on 2026-12-01; never debit again. These lots are already canonical, not additional purchases. Pooled ANT also includes distinct comdirect 60 units with EUR 6034.56 basis. Execution dates, fees and historical USD-to-EUR acquisition FX remain unknown."
 }

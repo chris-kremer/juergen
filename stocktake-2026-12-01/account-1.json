@@ -1,0 +1,18 @@
+{
+  "status": "staged_only_not_applied",
+  "source": "User-pasted comdirect account snapshot; displayed marks 2026-12-01 09:30-10:48",
+  "matched_existing_account_id": "1183194735",
+  "cash_balance_eur": 27069.82,
+  "holdings": [
+    {"isin":"IE00BLS09N40","quantity":70,"value_eur":4690.00,"cost_basis_eur":1148.14},
+    {"isin":"US5951121038","quantity":11,"value_eur":7045.50,"cost_basis_eur":7373.60},
+    {"isin":"US38141G1040","quantity":9,"value_eur":6915.60,"cost_basis_eur":2418.75},
+    {"isin":"US8447411088","quantity":100,"value_eur":4299.00,"cost_basis_eur":2405.00},
+    {"isin":"US1729674242","quantity":140,"value_eur":15125.60,"cost_basis_eur":6421.20},
+    {"isin":"LU0256839274","quantity":3.675,"value_eur":1264.14,"cost_basis_eur":1340.87},
+    {"isin":"IE00B4L5Y983","quantity":119.593,"value_eur":15403.58,"cost_basis_eur":10723.07},
+    {"isin":"LU0290358497","quantity":334,"value_eur":50422.31,"cost_basis_eur":49878.89},
+    {"isin":"US9100471096","quantity":60,"value_eur":5844.00,"cost_basis_eur":3088.20}
+  ],
+  "note": "Compare with this account only, not pooled holdings or pooled native USD corrections. No trade dates, cash-flow causes, execution prices or fee splits inferred. Full portfolio untouched pending reconciliation of remaining accounts."
+}

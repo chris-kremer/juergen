@@ -76,6 +76,7 @@ def test_dashboard_visibly_explains_historical_scope(monkeypatch, excluded):
 
 
 @pytest.mark.parametrize("note", [
+    config.HISTORY_SCOPE_NOTE,
     "Legacy historical composition only; ANT/SKHY and their USD cash correction excluded due to unknown execution dates.",
     None,
 ])

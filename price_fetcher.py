@@ -227,7 +227,7 @@ class PriceFetcher:
         fx_source = None
         fx_date = None
         fetcher = fetch_yfinance_history if use_cached_history else _fetch_yfinance_history_uncached
-        if any(s.get("shared_adjustment_id") for s in stocks):
+        if any(s.get("shared_adjustment_id") or s.get("cost_basis_usd") for s in stocks):
             from shared_portfolio_adjustments import REFERENCE_EURUSD, REFERENCE_FX_DATE
             try:
                 fx_closes = _valid_close_series(fetcher("EURUSD=X", period="5d"))
@@ -266,6 +266,11 @@ class PriceFetcher:
 
         def _fallback(stock, source="default"):
             updated_stock = stock.copy()
+            if source == 'default' and stock.get('snapshot_date'):
+                source = 'broker_snapshot'
+            if stock.get('cost_basis_usd'):
+                updated_stock.update(valuation_fx_rate=common_fx, fx_source=fx_source,
+                                     fx_observation_date=fx_date)
             updated_stock["current_price"] = stock["price"]
             updated_stock["previous_close"] = stock["price"]
             updated_stock["display_currency"] = "EUR"
@@ -304,6 +309,9 @@ class PriceFetcher:
                 updated_stock["previous_close"] = previous_close
                 updated_stock["display_currency"] = "EUR"
                 updated_stock["price_source"] = "live"
+                if stock.get('cost_basis_usd'):
+                    updated_stock.update(valuation_fx_rate=common_fx, fx_source=fx_source,
+                                         fx_observation_date=fx_date)
                 return index, updated_stock, None
             except Exception:
                 return index, _fallback(stock), display_symbol
@@ -323,8 +331,8 @@ class PriceFetcher:
                                    valuation_fx_rate=common_fx, fx_source=fx_source,
                                    fx_observation_date=fx_date)
                 results[index] = (updated, None)
-            elif stock.get("price_mode") == "fixed":
-                results[index] = (_fallback(stock, source="fixed"), None)
+            elif stock.get("price_mode") in ("fixed", "broker_zero_mark"):
+                results[index] = (_fallback(stock, source=stock["price_mode"]), None)
                 completed_non_cash += 1
             else:
                 market_jobs.append((index, stock))
@@ -377,6 +385,10 @@ class PriceFetcher:
         repaired_symbols = []
         for stock in stocks:
             updated_stock = stock.copy()
+            if stock.get('price_mode') == 'broker_zero_mark':
+                updated_stock.update(current_price=0.0, previous_close=0.0, price_source='broker_zero_mark')
+                sanitized.append(updated_stock)
+                continue
             raw_current = updated_stock.get("current_price")
             current_price = _finite_positive_price(raw_current, updated_stock["price"])
             if _finite_positive_price(raw_current) is None:
@@ -400,6 +412,8 @@ class PriceFetcher:
         """Calculate total portfolio value"""
         total_value = 0
         for stock in stocks:
+            if stock.get('price_mode') == 'broker_zero_mark':
+                continue
             current_price = _finite_positive_price(
                 stock.get('current_price'),
                 stock['price'],
@@ -409,6 +423,8 @@ class PriceFetcher:
     
     def get_stock_value(self, stock: Dict) -> float:
         """Get individual stock total value"""
+        if stock.get('price_mode') == 'broker_zero_mark':
+            return 0.0
         current_price = _finite_positive_price(
             stock.get('current_price'),
             stock['price'],
@@ -417,6 +433,8 @@ class PriceFetcher:
     
     def get_price_change_percentage(self, stock: Dict) -> float:
         """Calculate price change percentage from default to current"""
+        if stock.get('price_mode') == 'broker_zero_mark':
+            return 0.0
         if stock.get('price_source') == 'default':
             return 0.0
         
@@ -430,6 +448,8 @@ class PriceFetcher:
     
     def get_daily_change_percentage(self, stock: Dict) -> float:
         """Calculate daily price change percentage"""
+        if stock.get('price_mode') == 'broker_zero_mark':
+            return 0.0
         current_price = _finite_positive_price(stock.get('current_price'), stock['price'])
         previous_close = _finite_positive_price(stock.get('previous_close'))
         
@@ -440,6 +460,8 @@ class PriceFetcher:
     
     def get_user_daily_change_value(self, stock: Dict, user_percentage: float) -> float:
         """Calculate daily value change for user's portion"""
+        if stock.get('price_mode') == 'broker_zero_mark':
+            return 0.0
         current_price = _finite_positive_price(stock.get('current_price'), stock['price'])
         previous_close = _finite_positive_price(stock.get('previous_close'))
         
