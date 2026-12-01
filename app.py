@@ -228,7 +228,7 @@ def main():
             warmed_prices = get_prefetched_stock_prices()
             if warmed_prices is not None:
                 return warmed_prices
-            return price_fetcher.fetch_stock_prices(STOCKS, language)
+            return price_fetcher.fetch_stock_prices(STOCKS, language, use_cached_history=False)
         
         # Show loading message
         with st.spinner(get_text('fetching_prices', lang)):

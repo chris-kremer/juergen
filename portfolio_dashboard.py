@@ -15,7 +15,7 @@ from price_fetcher import (
     fetch_stock_history_eur,
     get_return_base_price_eur,
 )
-from config import ASSET_SNAPSHOT_DATE, HISTORICAL_STOCKS as STOCKS, HISTORY_SCOPE_NOTE
+from config import ASSET_SNAPSHOT_DATE, HISTORICAL_STOCKS as STOCKS
 from ownership import (
     get_ownership_percentage,
     get_unit_balances,
@@ -612,8 +612,6 @@ class PortfolioDashboard:
         if should_show_celebration_divider(celebration_return):
             st.markdown("---")
 
-        if any(s.get('snapshot_date') == '2026-12-01' for s in stocks_with_prices):
-            st.info(HISTORY_SCOPE_NOTE)
         self.show_portfolio_heatmap(stocks_with_prices, user, lang)
 
         st.markdown("---")
@@ -637,6 +635,13 @@ class PortfolioDashboard:
             # Show login statistics for admin
             self.show_login_statistics(lang)
             st.markdown("---")
+
+        # Keep the history limitation beside history, not above live holdings.
+        if any(s.get('snapshot_date') == '2026-12-01' for s in stocks_with_prices):
+            st.caption(
+                'Historical charts use pre-reconciliation holdings and cash; '
+                'they do not represent transaction-accurate returns.'
+            )
 
         # Historical portfolio performance chart
         if any(stock.get("history_policy") == "exclude_unknown_execution_date"

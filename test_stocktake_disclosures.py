@@ -28,7 +28,7 @@ def test_current_mixed_ant_caption_does_not_call_whole_holding_usd_basis(monkeyp
     assert any('ANT combines actual EUR cost with USD cost at valuation FX' in c for c in captions)
 
 
-def test_stocktake_notice_is_visible_before_historical_and_tranche_claims(monkeypatch):
+def test_stocktake_notice_is_contextual_not_a_main_dashboard_banner(monkeypatch):
     ui = MagicMock()
     ui.session_state = {}
     monkeypatch.setattr(dashboard, 'st', ui)
@@ -40,12 +40,15 @@ def test_stocktake_notice_is_visible_before_historical_and_tranche_claims(monkey
     monkeypatch.setattr(view, '_show_metric_grid', lambda *a: None)
     calls = []
     ui.info.side_effect = lambda text: calls.append(text)
+    ui.caption.side_effect = lambda text: calls.append(text)
     for name in ('show_portfolio_heatmap', 'show_investment_tranches', 'show_all_users_overview',
                  'show_admin_aum_chart', 'show_tax_overview', 'show_login_statistics',
                  'show_historical_performance_chart', 'show_individual_stock_performance_chart',
                  'show_returns_chart', 'show_portfolio_breakdown', 'show_holdings_table'):
         monkeypatch.setattr(view, name, lambda *a, _name=name, **kw: calls.append(_name))
     view.show_dashboard({'username': 'user'}, config.STOCKS, [])
-    assert config.HISTORY_SCOPE_NOTE in calls
-    assert calls.index(config.HISTORY_SCOPE_NOTE) < calls.index('show_investment_tranches')
-    assert calls.index(config.HISTORY_SCOPE_NOTE) < calls.index('show_historical_performance_chart')
+    assert config.HISTORY_SCOPE_NOTE not in calls
+    note = next(c for c in calls if 'Historical charts use pre-reconciliation holdings' in c)
+    assert len(note) < 180
+    assert calls.index('show_portfolio_heatmap') < calls.index(note)
+    assert calls.index(note) < calls.index('show_historical_performance_chart')

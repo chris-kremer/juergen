@@ -64,7 +64,7 @@ def _normalize_daily_index(index) -> pd.DatetimeIndex:
     return normalized.normalize()
 
 
-def _fx_rates_for_index(currency: str, index, period: str = None, start=None, end=None):
+def _fx_rates_for_index(currency: str, index, period: str = None, start=None, end=None, use_cache: bool = True):
     """Return quote-currency-to-EUR rates aligned to a security history."""
     if currency == "EUR":
         return pd.Series(1.0, index=index)
@@ -74,7 +74,8 @@ def _fx_rates_for_index(currency: str, index, period: str = None, start=None, en
         return None
 
     fx_symbol, invert = fx_config
-    fx_history = fetch_yfinance_history(fx_symbol, period=period, start=start, end=end)
+    fetcher = fetch_yfinance_history if use_cache else _fetch_yfinance_history_uncached
+    fx_history = fetcher(fx_symbol, period=period, start=start, end=end)
     if fx_history.empty or "Close" not in fx_history:
         return None
 
@@ -90,14 +91,14 @@ def _fx_rates_for_index(currency: str, index, period: str = None, start=None, en
     return aligned
 
 
-def convert_history_to_eur(stock: Dict, history: pd.DataFrame, period: str = None, start=None, end=None) -> pd.DataFrame:
+def convert_history_to_eur(stock: Dict, history: pd.DataFrame, period: str = None, start=None, end=None, use_cache: bool = True) -> pd.DataFrame:
     """Convert a Yahoo quote history to EUR per legal portfolio unit."""
     if history is None or history.empty:
         return pd.DataFrame()
 
     currency = stock.get("quote_currency", "EUR")
     quote_multiplier = float(stock.get("quote_multiplier", 1.0))
-    fx_rates = _fx_rates_for_index(currency, history.index, period=period, start=start, end=end)
+    fx_rates = _fx_rates_for_index(currency, history.index, period=period, start=start, end=end, use_cache=use_cache)
     if fx_rates is None:
         return pd.DataFrame()
 
@@ -117,7 +118,7 @@ def fetch_stock_history_eur(stock: Dict, period: str = None, start=None, end=Non
         return pd.DataFrame()
     fetcher = fetch_yfinance_history if use_cache else _fetch_yfinance_history_uncached
     history = fetcher(symbol, period=period, start=start, end=end)
-    return convert_history_to_eur(stock, history, period=period, start=start, end=end)
+    return convert_history_to_eur(stock, history, period=period, start=start, end=end, use_cache=use_cache)
 
 
 def get_return_base_price_eur(stock: Dict, history: pd.DataFrame) -> float:
