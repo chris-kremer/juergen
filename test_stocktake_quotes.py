@@ -60,6 +60,38 @@ def test_real_calculate_combines_mixed_basis_and_saves_labels_without_real_state
     assert 'not historical EUR' in saved['basis_note']
 
 
+def test_stocktake_notice_distinguishes_live_values_from_broker_fallbacks():
+    note = config.HISTORY_SCOPE_NOTE
+    assert 'Current values use refreshed market quotes and FX' in note
+    assert 'broker marks are fallbacks' in note
+    assert 'not live same-instant prices' not in note
+
+
+def test_reconciled_portfolio_value_moves_with_market_quotes(monkeypatch):
+    stocks = copy.deepcopy(config.STOCKS)
+    original = copy.deepcopy(stocks)
+    level = [100.0]
+    idx = pd.DatetimeIndex(['2026-12-01'])
+    monkeypatch.setattr(price_fetcher, 'fetch_yfinance_history',
+                        lambda *a, **k: pd.DataFrame({'Close': [1.1]}, index=idx))
+    monkeypatch.setattr(price_fetcher, 'fetch_stock_history_eur',
+                        lambda *a, **k: pd.DataFrame({'Close': [level[0]]}, index=idx))
+    fetcher = PriceFetcher()
+    first, failed = fetcher.fetch_stock_prices(stocks, show_progress=False)
+    assert not failed
+    level[0] = 101.0
+    second, failed = fetcher.fetch_stock_prices(stocks, show_progress=False)
+    assert not failed
+    live_positions = [s for s in second if s.get('price_source') == 'live']
+    expected = [s for s in stocks if s['symbol'] != 'CASH' and s.get('price_mode') != 'broker_zero_mark']
+    assert len(live_positions) == len(expected) > 0
+    delta = sum(fetcher.get_stock_value(s) for s in second) - sum(fetcher.get_stock_value(s) for s in first)
+    assert delta == pytest.approx(sum(s['quantity'] for s in expected))
+    assert stocks == original  # quantities, cash and basis never change on refresh
+    assert fetcher.get_stock_value(next(s for s in second if s['symbol'] == 'CASH')) == pytest.approx(30977.90)
+    assert next(s for s in second if s.get('price_mode') == 'broker_zero_mark')['current_price'] == 0
+
+
 def test_real_report_rejects_stale_quotes(monkeypatch, tmp_path):
     module = load_trade_script()
     now = datetime(2026, 12, 1, 16, tzinfo=timezone.utc)
