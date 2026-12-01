@@ -7,18 +7,18 @@ import config
 class NovemberPurchases(unittest.TestCase):
     def test_executed_holdings_and_cash(self):
         accounts = {a['account_id']: a for a in config.PORTFOLIO_ACCOUNTS}
-        expected = [('1182076586', 'US7960502018', 2, 5894.98),
-                    ('1183194735', 'US5951121038', 11, 7394.71),
-                    ('1182076586', 'US67066G1040', 15, 2496.00)]
-        for account, isin, units, basis in expected:
+        expected = [('1182076586', 'US7960502018', 2, 5870.00, 5430.00),
+                    ('1183194735', 'US5951121038', 11, 7373.60, 7045.50),
+                    ('1182076586', 'US67066G1040', 15, 2496.00, 2107.20)]
+        for account, isin, units, basis, mark in expected:
             h = next(h for h in accounts[account]['holdings'] if h['isin'] == isin)
             self.assertEqual(h['quantity'], units)
             self.assertEqual(h['cost_basis_eur'], basis)
-            self.assertEqual(h['value_eur'], basis)  # cost fallback, not a claimed current mark
-        self.assertEqual(accounts['1182076586']['cash_balance_eur'], 70178.26)
-        self.assertEqual(accounts['1183194735']['cash_balance_eur'], 27298.92)
+            self.assertEqual(h['value_eur'], mark)  # actual broker mark, not a new acquisition
+        self.assertEqual(accounts['1182076586']['cash_balance_eur'], 88.31)
+        self.assertEqual(accounts['1183194735']['cash_balance_eur'], 27069.82)
         cash = next(s for s in config.STOCKS if s['symbol'] == 'CASH')
-        self.assertEqual(D(str(cash['quantity'])).quantize(D('.01')), D('93477.18'))
+        self.assertEqual(D(str(cash['quantity'])).quantize(D('.01')), D('30977.90'))
 
     def test_trade_evidence_preserves_known_and_unknown_amounts(self):
         buys = [t for t in config.EXECUTED_TRADES if t['side'] == 'buy']
@@ -50,12 +50,12 @@ class NovemberPurchases(unittest.TestCase):
         micron = next(s for s in config.STOCKS if s['symbol'] == 'MU')
         self.assertEqual(micron['quantity'], 11)
         self.assertEqual(micron['account_quantities'], {'1183194735': 11})
-        self.assertAlmostEqual(micron['cost_basis_eur'] / micron['quantity'], 672.2463636363636)
+        self.assertAlmostEqual(micron['cost_basis_eur'] / micron['quantity'], 7373.60 / 11)
 
     def test_internal_asset_swap_does_not_invent_loss_or_change_ownership(self):
-        self.assertEqual(config.ASSET_RECONCILIATION['total_assets_eur'], 481045.10)
-        self.assertEqual(config.ASSET_RECONCILIATION['as_of'], '2026-09-22')
-        self.assertEqual(config.HOLDINGS_UPDATED_DATE, '2026-11-06')
+        self.assertEqual(config.ASSET_RECONCILIATION['total_assets_eur'], 471220.90)
+        self.assertEqual(config.ASSET_RECONCILIATION['as_of'], '2026-12-01')
+        self.assertEqual(config.HOLDINGS_UPDATED_DATE, '2026-12-01')
         self.assertAlmostEqual(sum(u['portfolio_percentage'] for u in config.USERS if u['username'] != 'user'), 1)
 
 

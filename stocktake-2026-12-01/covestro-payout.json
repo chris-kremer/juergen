@@ -1,0 +1,18 @@
+{
+  "status": "staged_only_not_applied",
+  "source": "User-provided broker cash booking in response to missing Covestro100 reconciliation question",
+  "security": "Covestro",
+  "wkn": "606214",
+  "isin": "DE0006062144",
+  "matched_existing_account_id": "1182076586",
+  "previously_tracked_quantity": 100,
+  "current_quantity": 0,
+  "event_description": "Ausübung Umtausch auf: 606214",
+  "net_cash_credit_eur": 5756.50,
+  "booking_date": "2026-11-17",
+  "value_date": "2026-11-16",
+  "gross_proceeds_eur": null,
+  "fees_eur": null,
+  "taxes_eur": null,
+  "note": "Resolves missing Covestro position as paid out. Net credit is not evidence of gross consideration or specific tax/fee split. Current broker cash snapshots already supersede historical cash; never add this credit again on top of current balances. Remove both current security and pending payout receivable when applying reconciliation. Full portfolio remains unchanged pending user authorization to apply staged snapshot."
+}

@@ -15,7 +15,7 @@ from price_fetcher import (
     fetch_stock_history_eur,
     get_return_base_price_eur,
 )
-from config import ASSET_SNAPSHOT_DATE, STOCKS
+from config import ASSET_SNAPSHOT_DATE, HISTORICAL_STOCKS as STOCKS, HISTORY_SCOPE_NOTE
 from ownership import (
     get_ownership_percentage,
     get_unit_balances,
@@ -89,8 +89,10 @@ def build_portfolio_heatmap_rows(
             if stock.get("cost_basis_eur") is None and stock.get("cost_basis_usd"):
                 from shared_portfolio_adjustments import REFERENCE_EURUSD
                 fx = stock.get("valuation_fx_rate", 1.0 / REFERENCE_EURUSD)
-                cost_basis = stock["cost_basis_usd"] * fx
-                performance_basis = "USD cost at valuation FX, not historical EUR return"
+                known_eur = stock.get("known_cost_basis_eur", 0.0)
+                cost_basis = known_eur + stock["cost_basis_usd"] * fx
+                performance_basis = ("Mixed EUR cost + USD cost at valuation FX, not historical EUR return"
+                                     if known_eur else "USD cost at valuation FX, not historical EUR return")
             else:
                 cost_basis = float(stock.get("cost_basis_eur", 0.0))
             performance = (
@@ -444,6 +446,8 @@ class PortfolioDashboard:
 
     def _get_user_historical_portfolio_peak(self, stocks: List[Dict], user: Dict):
         """Calculate the user's peak daily-close value since their first investment."""
+        if any(s.get('snapshot_date') == '2026-12-01' for s in stocks):
+            return None  # No transaction-accurate continuity across the stocktake.
         from datetime import date, datetime, timedelta
 
         investment_dates = [
@@ -608,6 +612,8 @@ class PortfolioDashboard:
         if should_show_celebration_divider(celebration_return):
             st.markdown("---")
 
+        if any(s.get('snapshot_date') == '2026-12-01' for s in stocks_with_prices):
+            st.info(HISTORY_SCOPE_NOTE)
         self.show_portfolio_heatmap(stocks_with_prices, user, lang)
 
         st.markdown("---")
@@ -1068,8 +1074,10 @@ class PortfolioDashboard:
             for stock in stocks_with_prices
         ):
             st.caption(
-                "ANT/SKHY since-purchase returns are USD-cost returns at valuation FX, "
-                "unlike EUR-basis holdings; the aggregate mixes bases."
+                "ANT/SKHY native USD-cost returns use valuation FX; "
+                "ANT combines actual EUR cost with USD cost at valuation FX when both are present. "
+                "These are not historical EUR acquisition returns, unlike EUR-basis holdings; "
+                "the aggregate mixes bases."
             )
 
         rows = build_portfolio_heatmap_rows(

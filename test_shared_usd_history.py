@@ -9,7 +9,7 @@ from price_fetcher import PriceFetcher
 
 
 def test_historical_dates_preserve_pre_correction_scope(monkeypatch):
-    legacy = config._aggregate_stocks(config.PORTFOLIO_ACCOUNTS)
+    legacy = config.LEGACY_BASELINE_STOCKS
     baseline = sum(s['value_eur'] for s in legacy)
     monkeypatch.setattr(dashboard, 'fetch_stock_history_eur', lambda *a, **kw: pd.DataFrame())
     view = dashboard.PortfolioDashboard(PriceFetcher())
@@ -31,14 +31,14 @@ def test_report_context_preserves_legacy_cash_and_excludes_new_positions(monkeyp
     generator = report_generator.AnnualReportGenerator(PriceFetcher())
     monkeypatch.setattr(report_generator, 'fetch_stock_history_eur', lambda *a, **kw: pd.DataFrame())
     monkeypatch.setattr(generator, '_build_monthly_returns', lambda *a, **kw: pd.DataFrame())
-    legacy = config._aggregate_stocks(config.PORTFOLIO_ACCOUNTS)
+    legacy = config.LEGACY_BASELINE_STOCKS
     monkeypatch.setattr(report_generator, 'STOCKS', legacy)
     before = generator._build_report_context({'username': 'user'}, legacy, 2025)
-    monkeypatch.setattr(report_generator, 'STOCKS', config.STOCKS)
+    monkeypatch.setattr(report_generator, 'STOCKS', config.HISTORICAL_STOCKS)
     after = generator._build_report_context({'username': 'user'}, config.STOCKS, 2025)
     pd.testing.assert_series_equal(before['user_series'], after['user_series'])
     assert not {'ANT', 'SKHY'} & set(after['breakdown']['Symbol'])
-    assert 'unknown execution dates' in after['history_scope_note']
+    assert 'not transaction-accurate' in after['history_scope_note']
 
 
 def test_unknown_eur_basis_is_not_silently_taxed_as_zero_or_fabricated():
@@ -52,8 +52,8 @@ def test_heatmap_uses_disclosed_usd_return_at_valuation_fx():
     position = next(s.copy() for s in config.STOCKS if s['symbol'] == 'ANT')
     position.update(current_price=100 / 1.25, valuation_fx_rate=1/1.25)
     row = dashboard.build_portfolio_heatmap_rows([position], color_mode='since_purchase')[0]
-    assert row['performance_pct'] == pytest.approx((94.02677910 * 100 / 7825.86 - 1) * 100)
-    assert row['performance_basis'] == 'USD cost at valuation FX, not historical EUR return'
+    assert row['performance_pct'] == pytest.approx((154.0267791 * 80 / (6034.56 + 7825.86/1.25) - 1) * 100)
+    assert row['performance_basis'] == 'Mixed EUR cost + USD cost at valuation FX, not historical EUR return'
 
 
 def test_tax_view_discloses_unknown_basis_instead_of_crashing(monkeypatch):

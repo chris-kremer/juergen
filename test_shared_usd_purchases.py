@@ -1,4 +1,4 @@
-"""USD-funded incremental correction, not a synthetic negative broker balance."""
+"""Retained legacy correction helper, exercised ONLY against its archived baseline."""
 import copy
 from decimal import Decimal
 import pandas as pd
@@ -9,7 +9,9 @@ from price_fetcher import PriceFetcher, fetch_stock_history_eur
 
 
 def added():
-    return [s for s in config.STOCKS if s.get('symbol') in ('ANT', 'SKHY', 'CASH')]
+    from shared_portfolio_adjustments import apply_shared_usd_purchases
+    return [s for s in apply_shared_usd_purchases(config.LEGACY_BASELINE_STOCKS)
+            if s.get('symbol') in ('ANT', 'SKHY', 'CASH')]
 
 
 def test_confirmed_shared_positions_and_exact_native_cash():
@@ -24,9 +26,9 @@ def test_confirmed_shared_positions_and_exact_native_cash():
     assert all(a['currency'] == 'USD' and a['account_id'] is None for a in adjustments)
     assert all(a['opening_balance'] is None for a in adjustments)
     assert all(s['acquisition_date'] is None for s in positions.values() if s['symbol'] != 'CASH')
-    assert [a['cash_balance_eur'] for a in config.PORTFOLIO_ACCOUNTS] == [70178.26, 27298.92]
+    assert [a['cash_balance_eur'] for a in config.LEGACY_PORTFOLIO_ACCOUNTS] == [70178.26, 27298.92]
     assert positions['CASH']['quantity'] == 93477.18
-    assert sum(s['value_eur'] for s in config.STOCKS) == pytest.approx(481045.10)
+    assert sum(s['value_eur'] for s in config.HISTORICAL_STOCKS) == pytest.approx(481045.10)
 
 
 def test_ipo_counted_once_and_reapplying_is_idempotent():
@@ -36,7 +38,9 @@ def test_ipo_counted_once_and_reapplying_is_idempotent():
     assert lots[0]['quantity'] == 22
     assert lots[0]['execution_price_usd'] == 83
     assert all(lot['execution_date'] is None and lot['fees_usd'] is None for lot in SHARED_USD_LOTS)
-    assert apply_shared_usd_purchases(copy.deepcopy(config.STOCKS)) == config.STOCKS
+    assert apply_shared_usd_purchases(copy.deepcopy(config.HISTORICAL_STOCKS)) == config.HISTORICAL_STOCKS
+    with pytest.raises(ValueError, match='already present'):
+        apply_shared_usd_purchases(config.STOCKS)  # retired correction cannot debit the checkpoint
     assert len({lot['id'] for lot in SHARED_USD_LOTS}) == 4
 
 
@@ -93,9 +97,10 @@ def test_pending_evidence_points_to_canonical_lot_not_another_purchase():
     assert ipo['status'] == 'reconciled_into_shared_portfolio'
     assert ipo['canonical_lot_id'] == 'ant-ipo-22-at-83'
     assert ipo['execution_date'] is None
-    assert shared['status'] == 'applied_incremental_usd_cash_correction'
-    assert shared['cash_adjustment_usd'] == -10825.79
-    assert shared['account_id'] is None
+    assert shared['status'] == 'absorbed_into_2026-12-01_stocktake'
+    assert shared['cash_adjustment_usd'] == 0
+    assert shared['historical_cash_adjustment_usd'] == -10825.79
+    assert shared['account_id'] == 'revolut-investment'
 
 
 def test_ownership_configuration_unchanged():

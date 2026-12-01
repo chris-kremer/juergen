@@ -8,6 +8,8 @@ from config import (
     PORTFOLIO_ACCOUNTS,
     STOCKS,
     USERS,
+    LEGACY_PORTFOLIO_ACCOUNTS,
+    HISTORICAL_STOCKS,
 )
 from price_fetcher import (
     PriceFetcher,
@@ -34,16 +36,17 @@ def test_account_and_portfolio_snapshot_totals_reconcile():
     }
 
     assert account_totals == {
-        "1182076586": 341985.40,
-        "1183194735": 143153.70,
+        "1182076586": 317236.63,
+        "1183194735": 138079.55,
+        "revolut-investment": 15904.72,
     }
     assert ASSET_RECONCILIATION == {
-        "as_of": "2026-09-22",
-        "broker_reported_assets_eur": 485139.10,
-        "confirmed_cash_withdrawal_eur": 4000.0,
-        "valuation_adjustments_eur": -94.0,
-        "total_assets_eur": 481045.10,
-        "attributed_assets_eur": 481045.10,
+        "as_of": "2026-12-01",
+        "broker_reported_assets_eur": 471220.90,
+        "confirmed_cash_withdrawal_eur": 0.0,
+        "valuation_adjustments_eur": 0.0,
+        "total_assets_eur": 471220.90,
+        "attributed_assets_eur": 471220.90,
         "other_overhang_eur": 0.0,
     }
 
@@ -58,14 +61,14 @@ def test_owner_percentages_reconcile_to_exactly_one_hundred_percent():
 
 
 def test_combined_positions_keep_legal_share_counts_and_account_attribution():
-    assert _position("IE00B4L5Y983")["quantity"] == pytest.approx(852.175)
+    assert _position("IE00B4L5Y983")["quantity"] == pytest.approx(855.998)
     assert _position("US1729674242")["quantity"] == pytest.approx(340.0)
     assert _position("IE00BLS09N40")["quantity"] == pytest.approx(234.0)
-    assert _position("LU0256839274")["quantity"] == pytest.approx(6.301)
+    assert _position("LU0256839274")["quantity"] == pytest.approx(6.572)
 
     assert _position("IE00B4L5Y983")["account_quantities"] == {
-        "1182076586": 734.876,
-        "1183194735": 117.299,
+        "1182076586": 736.405,
+        "1183194735": 119.593,
     }
     assert _position("IE00BLS09N40")["account_quantities"] == {
         "1182076586": 164.0,
@@ -105,7 +108,7 @@ def test_executed_3bal_sales_are_auditable_and_update_cash_and_remaining_units()
 
     account = next(
         account
-        for account in PORTFOLIO_ACCOUNTS
+        for account in LEGACY_PORTFOLIO_ACCOUNTS
         if account["account_id"] == "1182076586"
     )
     holding = next(
@@ -136,13 +139,13 @@ def test_fallback_prices_are_eur_per_legal_unit():
     assert _position("US84615Q1031")["return_reference_price_eur"] == pytest.approx(
         3275.00 / 28.0
     )
-    assert _position("DE0006062144")["price"] == pytest.approx(59.46)
-    assert _position("DE0006062144")["price_mode"] == "fixed"
-    assert not any(stock["isin"] == "US3682872078" for stock in STOCKS)
+    assert not any(stock['isin'] == 'DE0006062144' for stock in STOCKS)
+    assert _position('US3682872078')['price'] == 0
 
 
 def test_fixed_corporate_action_is_not_reported_as_failed_live_price():
-    covestro = _position("DE0006062144")
+    # Historical fixed-mode behavior remains supported, but no current receivable.
+    covestro = next(s for s in HISTORICAL_STOCKS if s['isin'] == 'DE0006062144')
     updated, failed = PriceFetcher().fetch_stock_prices(
         [covestro],
         show_progress=False,

@@ -1,4 +1,6 @@
-# ANT / SKHY: incremental USD-funded correction
+# ANT / SKHY: incremental USD-funded correction (archived)
+
+**Superseded for current holdings and cash by the authorized 2026-12-01 three-account stocktake.** The bridge below is retained only for the archived pre-stocktake composition and lot provenance. Current cash is actual EUR 30,977.90; no USD correction is deducted again. Revolut holds the 94.02677910 ANT and 26.57988951 SKHY units below, while comdirect separately holds 60 ANT with EUR 6,034.56 purchase cost. Pooled ANT is therefore 154.02677910 units with mixed known-EUR/native-USD acquisition bases; its complete historical EUR/tax basis remains unknown. See `stocktake.py` and `stocktake-2026-12-01/` for the replacement checkpoint.
 
 `shared_portfolio_adjustments.py` is the canonical lot ledger. It adds:
 
