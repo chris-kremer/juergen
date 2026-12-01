@@ -5,7 +5,8 @@ from pathlib import Path
 
 STOCKTAKE_DATE = '2026-12-01'
 HISTORY_SCOPE_NOTE = (
-    'Current holdings/cash: 2026-12-01 stocktake, asynchronous broker EUR marks, not live same-instant prices. '
+    'Holdings and cash reconciled on 2026-12-01. Current values use refreshed market quotes and FX; '
+    'broker marks are fallbacks only when market data is unavailable, not a fixed portfolio total. '
     'Historical charts/PDF retain the archived pre-stocktake composition and cash context; '
     'they are not transaction-accurate NAV or returns and do not backfill the new quantities. '
     'Unknown execution dates and historical EUR FX/basis remain unknown. '
