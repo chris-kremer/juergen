@@ -706,15 +706,17 @@ class PortfolioDashboard:
         for user_info in USERS:
             if user_info['username'] != 'user':  # Skip the overview user itself
                 user_value = get_user_portfolio_value(user_info['username'], total_portfolio_value)
-                initial_investment = user_info.get('initial_investment', 0)
-                total_return = user_value - initial_investment
-                return_percentage = (total_return / initial_investment * 100) if initial_investment > 0 else 0
+                # Use the same signed payment-history basis as individual dashboards.
+                # Payment histories already include the initial contribution.
+                total_payins, total_return, return_percentage = self._calculate_tranche_returns(
+                    user_info, total_portfolio_value
+                )
                 
                 user_data.append({
                     'User': format_user_display_name(user_info['username']),
                     'Units': float(unit_balances[user_info['username']]),
                     'Portfolio Value': user_value,
-                    'Initial Investment': initial_investment,
+                    'Total Pay-ins': total_payins,
                     'Total Return': total_return,
                     'Return %': return_percentage,
                     'Share %': get_ownership_percentage(user_info['username']) * 100
@@ -730,7 +732,7 @@ class PortfolioDashboard:
         formatted_df = df.copy()
         formatted_df['Units'] = formatted_df['Units'].apply(lambda x: f"{x:,.2f}")
         formatted_df['Portfolio Value'] = formatted_df['Portfolio Value'].apply(lambda x: format_currency(x, lang))
-        formatted_df['Initial Investment'] = formatted_df['Initial Investment'].apply(lambda x: format_currency(x, lang))
+        formatted_df['Total Pay-ins'] = formatted_df['Total Pay-ins'].apply(lambda x: format_currency(x, lang))
         formatted_df['Total Return'] = formatted_df['Total Return'].apply(lambda x: format_currency_change(x, lang))
         formatted_df['Return %'] = formatted_df['Return %'].apply(lambda x: f"{x:+.1f}%")
         formatted_df['Share %'] = formatted_df['Share %'].apply(lambda x: f"{x:.1f}%")
@@ -760,7 +762,7 @@ class PortfolioDashboard:
             st.metric("Active Users", total_users)
         
         with col2:
-            total_invested = sum([u['Initial Investment'] for u in user_data])
+            total_invested = sum(u['Total Pay-ins'] for u in user_data)
             st.metric("Total Invested", format_currency(total_invested, lang))
         
         with col3:
