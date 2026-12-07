@@ -63,9 +63,9 @@ OWNERSHIP_EVENTS = [
         "type": "transfer",
         "from_owner": "christian",
         "to_owner": "annika",
-        "units": Decimal("62.688628"),
+        "units": Decimal("52.240523"),
         "unit_price_eur": Decimal("0.9571113888299127428143509887"),
-        "cash_reference_eur": Decimal("60.00"),
+        "cash_reference_eur": Decimal("50.00"),
         "note": "Ownership transfer valued using the recorded 2026-12-01 stocktake of EUR 471220.90 / 492336.53 units; asynchronous broker marks, not a simultaneous closing NAV. Annika paid Christian privately; no external portfolio cash flow.",
     },
 ]
