@@ -70,7 +70,7 @@ USERS = [
             {"amount": 50, "date": "2026-08-26", "type": "Share transfer from Christian"},
             {"amount": 50, "date": "2026-10-01", "type": "Share transfer from Christian"},
             {"amount": 50, "date": "2026-11-01", "type": "Share transfer from Christian"},
-            {"amount": 60, "date": "2026-12-01", "type": "Share transfer from Christian"},
+            {"amount": 50, "date": "2026-12-01", "type": "Share transfer from Christian"},
         ]
     },
     {
@@ -100,7 +100,7 @@ USERS = [
             {"amount": -50, "date": "2026-08-26", "type": "Share transfer to Annika"},
             {"amount": -50, "date": "2026-10-01", "type": "Share transfer to Annika"},
             {"amount": -50, "date": "2026-11-01", "type": "Share transfer to Annika"},
-            {"amount": -60, "date": "2026-12-01", "type": "Share transfer to Annika"},
+            {"amount": -50, "date": "2026-12-01", "type": "Share transfer to Annika"},
         ]
     }
 ]
