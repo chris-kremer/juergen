@@ -58,6 +58,16 @@ OWNERSHIP_EVENTS = [
         "cash_reference_eur": Decimal("50.00"),
         "note": "Ownership transfer valued at the 2026-10-30 close because 2026-11-01 was a Sunday",
     },
+    {
+        "date": "2026-12-01",
+        "type": "transfer",
+        "from_owner": "christian",
+        "to_owner": "annika",
+        "units": Decimal("62.688628"),
+        "unit_price_eur": Decimal("0.9571113888299127428143509887"),
+        "cash_reference_eur": Decimal("60.00"),
+        "note": "Ownership transfer valued using the recorded 2026-12-01 stocktake of EUR 471220.90 / 492336.53 units; asynchronous broker marks, not a simultaneous closing NAV. Annika paid Christian privately; no external portfolio cash flow.",
+    },
 ]
 
 # Audit findings from the two supplied cash-history exports. These items explain
